@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Font -->
+  <FontFamily x:Key="UiFont">avares://vdev/Assets/Fonts#Inter</FontFamily>
+  <FontFamily x:Key="MonoFont">avares://vdev/Assets/Fonts#JetBrains Mono</FontFamily>
+
+  <!-- Palette: Obsidian / Mint -->
+  <Color x:Key="Bg0Color">#090D13</Color>
+  <Color x:Key="Bg1Color">#0D131B</Color>
+  <Color x:Key="Bg2Color">#111924</Color>
+  <Color x:Key="Bg3Color">#16202D</Color>
+  <Color x:Key="Bg4Color">#1C2938</Color>
+  <Color x:Key="BorderColor">#1B2635</Color>
+  <Color x:Key="BorderStrongColor">#2A3A4F</Color>
+  <Color x:Key="TextPrimaryColor">#E8EEF6</Color>
+  <Color x:Key="TextSecondaryColor">#9AA9BC</Color>
+  <Color x:Key="TextMutedColor">#64748B</Color>
+  <Color x:Key="TextFaintColor">#3D4D61</Color>
+  <Color x:Key="AccentColor">#5EEAD4</Color>
+  <Color x:Key="Accent2Color">#38BDF8</Color>
+  <Color x:Key="SecondaryColor">#818CF8</Color>
+  <Color x:Key="SuccessColor">#34D399</Color>
+  <Color x:Key="WarningColor">#FBBF24</Color>
+  <Color x:Key="DangerColor">#F87171</Color>
+  <Color x:Key="HoverColor">#182331</Color>
+  <Color x:Key="InkColor">#04141A</Color>
+
+  <SolidColorBrush x:Key="Bg0" Color="{StaticResource Bg0Color}" />
+  <SolidColorBrush x:Key="Bg1" Color="{StaticResource Bg1Color}" />
+  <SolidColorBrush x:Key="Bg2" Color="{StaticResource Bg2Color}" />
+  <SolidColorBrush x:Key="Bg3" Color="{StaticResource Bg3Color}" />
+  <SolidColorBrush x:Key="Bg4" Color="{StaticResource Bg4Color}" />
+  <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}" />
+  <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource BorderStrongColor}" />
+  <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource TextSecondaryColor}" />
+  <SolidColorBrush x:Key="TextMuted" Color="{StaticResource TextMutedColor}" />
+  <SolidColorBrush x:Key="TextFaint" Color="{StaticResource TextFaintColor}" />
+  <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="Accent2" Color="{StaticResource Accent2Color}" />
+  <SolidColorBrush x:Key="Secondary" Color="{StaticResource SecondaryColor}" />
+  <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
+  <SolidColorBrush x:Key="Warning" Color="{StaticResource WarningColor}" />
+  <SolidColorBrush x:Key="Danger" Color="{StaticResource DangerColor}" />
+  <SolidColorBrush x:Key="Hover" Color="{StaticResource HoverColor}" />
+  <SolidColorBrush x:Key="Ink" Color="{StaticResource InkColor}" />
+  <SolidColorBrush x:Key="AccentSoft" Color="#1F5EEAD4" />
+  <SolidColorBrush x:Key="AccentSoftStrong" Color="#335EEAD4" />
+  <SolidColorBrush x:Key="AccentBorder" Color="#665EEAD4" />
+  <SolidColorBrush x:Key="DangerSoft" Color="#24F87171" />
+  <SolidColorBrush x:Key="SuccessSoft" Color="#2434D399" />
+  <SolidColorBrush x:Key="Scrim" Color="#B305080D" />
+  <SolidColorBrush x:Key="Selection" Color="#3D5EEAD4" />
+  <SolidColorBrush x:Key="Transparent" Color="Transparent" />
+
+  <!-- Gradients -->
+  <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="{StaticResource AccentColor}" Offset="0" />
+    <GradientStop Color="{StaticResource Accent2Color}" Offset="0.55" />
+    <GradientStop Color="{StaticResource SecondaryColor}" Offset="1" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="AccentGradientHorizontal" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Color="{StaticResource AccentColor}" Offset="0" />
+    <GradientStop Color="{StaticResource Accent2Color}" Offset="0.6" />
+    <GradientStop Color="{StaticResource SecondaryColor}" Offset="1" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="AccentGradientHover" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#8FF4E3" Offset="0" />
+    <GradientStop Color="#7DD3FC" Offset="0.55" />
+    <GradientStop Color="#A5B4FC" Offset="1" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="HeroTextGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#FFFFFF" Offset="0" />
+    <GradientStop Color="#BFEFE8" Offset="1" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="SplashBaseGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#0B111A" Offset="0" />
+    <GradientStop Color="#090D13" Offset="0.55" />
+    <GradientStop Color="#0B0E17" Offset="1" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="SplashLineGradient" StartPoint="0%,0%" EndPoint="100%,0%">
+    <GradientStop Color="#005EEAD4" Offset="0" />
+    <GradientStop Color="#665EEAD4" Offset="0.35" />
+    <GradientStop Color="#66818CF8" Offset="0.7" />
+    <GradientStop Color="#00818CF8" Offset="1" />
+  </LinearGradientBrush>
+
+  <!-- Terminal palette -->
+  <Color x:Key="TermBg">#0B1119</Color>
+  <Color x:Key="TermFg">#D7E2EF</Color>
+  <Color x:Key="TermCursor">#5EEAD4</Color>
+  <Color x:Key="TermSelection">#3A4A63</Color>
+</ResourceDictionary>

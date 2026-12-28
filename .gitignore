@@ -1,0 +1,22 @@
+# .NET / build
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.user
+*.suo
+*.nupkg
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Log
+*.log

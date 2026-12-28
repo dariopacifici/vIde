@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VDev.Controls.LogoMark">
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="64" Height="64">
+      <Border Canvas.Left="1.5" Canvas.Top="1.5" Width="61" Height="61" CornerRadius="16" Background="#0C141E" BorderThickness="1.6">
+        <Border.BorderBrush>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#5EEAD4" Offset="0" />
+            <GradientStop Color="#38BDF8" Offset="0.55" />
+            <GradientStop Color="#818CF8" Offset="1" />
+          </LinearGradientBrush>
+        </Border.BorderBrush>
+      </Border>
+      <Path Data="M 16,18 L 28,45 L 40,18"
+            Stroke="{DynamicResource AccentGradient}"
+            StrokeThickness="6"
+            StrokeLineCap="Round"
+            StrokeJoin="Round" />
+      <Border Canvas.Left="43.5" Canvas.Top="39" Width="10" Height="10" CornerRadius="2.5" Background="#E8EEF6" />
+    </Canvas>
+  </Viewbox>
+</UserControl>

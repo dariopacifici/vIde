@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=vDev
+GenericName=Code Editor
+Comment=Editor leggero e minimale per C, C#, JavaScript e Python con OpenCode integrato
+Exec=vdev %F
+Icon=vdev
+Terminal=false
+Categories=Development;IDE;
+Keywords=editor;ide;code;opencode;python;javascript;c;csharp;
+StartupNotify=true
+StartupWMClass=vdev

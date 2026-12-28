@@ -1,0 +1,581 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:edit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+        xmlns:term="clr-namespace:Terminal.Avalonia;assembly=Terminal.Avalonia"
+        xmlns:controls="clr-namespace:VDev.Controls"
+        x:Class="VDev.Views.MainWindow"
+        Width="1440" Height="900"
+        MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg0}"
+        Icon="/Assets/icon.png"
+        Title="vDev">
+  <Grid x:Name="RootGrid" RowDefinitions="48,*,26" ClipToBounds="True">
+
+    <!-- ============================== TOP BAR ============================== -->
+    <Border x:Name="TopBar" Grid.Row="0" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,12,0">
+
+        <!-- Brand + workspace -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,6,0">
+            <controls:LogoMark Width="25" Height="25" VerticalAlignment="Center" />
+            <TextBlock Text="vDev" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" LetterSpacing="0.2" />
+          </StackPanel>
+
+          <Border Width="1" Height="20" Background="{DynamicResource Border}" VerticalAlignment="Center" Margin="2,0" />
+
+          <Button x:Name="WorkspaceButton" Classes="pill" Click="WorkspaceButton_Click" ToolTip.Tip="Apri o cambia cartella di lavoro (Ctrl+Shift+O)" Padding="9,5">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconFolderOpen}" Width="14" Height="14" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+              <TextBlock x:Name="WorkspaceNameText" Text="Nessun workspace" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" MaxWidth="170" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <PathIcon Data="{StaticResource IconChevronDown}" Width="10" Height="10" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Border x:Name="ZenBadge" IsVisible="False" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource AccentBorder}" BorderThickness="1" CornerRadius="14" Padding="10,4" VerticalAlignment="Center">
+            <TextBlock Text="Modalità Zen  ·  F10 o Esc per uscire" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Accent}" />
+          </Border>
+        </StackPanel>
+
+        <!-- Breadcrumb -->
+        <TextBlock x:Name="BreadcrumbText"
+                   Grid.Column="1"
+                   Margin="16,0"
+                   VerticalAlignment="Center"
+                   FontSize="11.5"
+                   Foreground="{DynamicResource TextMuted}"
+                   TextTrimming="CharacterEllipsis"
+                   HorizontalAlignment="Left" />
+
+        <!-- Azioni -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <Button x:Name="PaletteButton" Classes="pill" Click="PaletteButton_Click" ToolTip.Tip="Cerca file (Ctrl+P) o comandi (Ctrl+Shift+P)" Width="224" HorizontalContentAlignment="Left" Padding="10,5">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <PathIcon Data="{StaticResource IconSearch}" Width="13" Height="13" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Cerca file o comandi…" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Border Grid.Column="2" Classes="kbd" Padding="5,2">
+                <TextBlock Text="Ctrl+P" FontSize="9.5" />
+              </Border>
+            </Grid>
+          </Button>
+
+          <Button x:Name="RunButton" Classes="accent" Click="RunButton_Click" ToolTip.Tip="Esegui il file attivo (F5)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconPlay}" Width="13" Height="13" VerticalAlignment="Center" />
+              <TextBlock Text="Esegui" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="StopButton" Classes="icon" Click="StopButton_Click" IsEnabled="False" ToolTip.Tip="Ferma l'esecuzione (Shift+F5)">
+            <PathIcon Data="{StaticResource IconStop}" Width="12" Height="12" Foreground="{DynamicResource Danger}" />
+          </Button>
+
+          <Button x:Name="OpenCodeButton" Classes="pill" Click="OpenCodeButton_Click" ToolTip.Tip="Mostra o nascondi il pannello OpenCode (F4)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSparkles}" Width="13" Height="13" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+              <TextBlock Text="OpenCode" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="ZenButton" Classes="icon" Click="ZenButton_Click" ToolTip.Tip="Modalità Zen (F10)">
+            <PathIcon Data="{StaticResource IconZen}" Width="15" Height="15" Foreground="{DynamicResource TextSecondary}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================== AREA PRINCIPALE ============================== -->
+    <Grid x:Name="MainArea" Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="248" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="500" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Activity rail -->
+      <Border x:Name="ActivityRail" Grid.Column="0" Width="44" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,8">
+          <StackPanel Grid.Row="0" Spacing="4" HorizontalAlignment="Center">
+            <Button x:Name="RailFilesButton" Classes="rail active" Click="RailFilesButton_Click" ToolTip.Tip="Explorer (Ctrl+B)">
+              <PathIcon Data="{StaticResource IconFile}" Width="17" Height="17" />
+            </Button>
+            <Button x:Name="RailSearchButton" Classes="rail" Click="RailSearchButton_Click" ToolTip.Tip="Quick Open (Ctrl+P)">
+              <PathIcon Data="{StaticResource IconSearch}" Width="17" Height="17" />
+            </Button>
+            <Button x:Name="RailOpenCodeButton" Classes="rail" Click="RailOpenCodeButton_Click" ToolTip.Tip="Pannello OpenCode (F4)">
+              <PathIcon Data="{StaticResource IconSparkles}" Width="17" Height="17" />
+            </Button>
+            <Button Classes="rail" Click="RunButton_Click" ToolTip.Tip="Esegui il file attivo (F5)">
+              <PathIcon Data="{StaticResource IconPlay}" Width="17" Height="17" />
+            </Button>
+          </StackPanel>
+          <Button Grid.Row="2" Classes="rail" Click="RailSettingsButton_Click" ToolTip.Tip="Apri configurazione (Ctrl+,)" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconSettings}" Width="17" Height="17" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Explorer -->
+      <Border x:Name="ExplorerPane" Grid.Column="1" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,8,8">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="ESPLORA" Classes="sectionLabel" />
+              <TextBlock x:Name="ExplorerWorkspaceText" Text="Nessun workspace" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+              <Button x:Name="NewFileButton" Classes="icon small" Click="ExplorerNewFileButton_Click" ToolTip.Tip="Nuovo file">
+                <PathIcon Data="{StaticResource IconFilePlus}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" />
+              </Button>
+              <Button x:Name="NewFolderButton" Classes="icon small" Click="ExplorerNewFolderButton_Click" ToolTip.Tip="Nuova cartella">
+                <PathIcon Data="{StaticResource IconFolderPlus}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" />
+              </Button>
+              <Button x:Name="RefreshExplorerButton" Classes="icon small" Click="ExplorerRefreshButton_Click" ToolTip.Tip="Aggiorna explorer">
+                <PathIcon Data="{StaticResource IconRefresh}" Width="13" Height="13" Foreground="{DynamicResource TextSecondary}" />
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource Border}" Margin="12,0,12,6" />
+
+          <ListBox x:Name="ExplorerList"
+                   Grid.Row="2"
+                   ItemsSource="{Binding ExplorerItems}"
+                   Background="Transparent"
+                   Padding="6,0,6,10"
+                   PointerReleased="ExplorerList_PointerReleased"
+                   KeyDown="ExplorerList_KeyDown"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid Height="27" Margin="{Binding Indent}" ColumnDefinitions="16,19,*" Background="Transparent" ToolTip.Tip="{Binding TooltipPath}">
+                  <PathIcon Grid.Column="0" Data="{StaticResource IconChevronRight}" Width="10" Height="10" Foreground="{DynamicResource TextMuted}" IsVisible="{Binding ShowChevronRight}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                  <PathIcon Grid.Column="0" Data="{StaticResource IconChevronDown}" Width="10" Height="10" Foreground="{DynamicResource TextSecondary}" IsVisible="{Binding ShowChevronDown}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                  <PathIcon Grid.Column="1" Data="{StaticResource IconFolder}" Width="15" Height="15" Foreground="{Binding IconBrush}" IsVisible="{Binding IsDirectory}" VerticalAlignment="Center" />
+                  <PathIcon Grid.Column="1" Data="{StaticResource IconFile}" Width="14" Height="14" Foreground="{Binding IconBrush}" IsVisible="{Binding IsFile}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <StackPanel x:Name="ExplorerEmpty" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="24" IsVisible="False">
+            <PathIcon Data="{StaticResource IconFolderOpen}" Width="30" Height="30" Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Center" />
+            <TextBlock Text="Nessuna cartella aperta" FontSize="12.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" />
+            <Button Classes="pill" Click="ExplorerOpenButton_Click" HorizontalAlignment="Center">
+              <TextBlock Text="Apri cartella" FontSize="11.5" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <GridSplitter x:Name="ExplorerSplitter" Grid.Column="2" Width="4" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- Editor -->
+      <Grid x:Name="EditorArea" Grid.Column="3" RowDefinitions="Auto,*" Background="{DynamicResource Bg1}">
+
+        <!-- Tab strip -->
+        <Border x:Name="TabStrip" Grid.Row="0" Height="38" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="DocumentTabs" ItemsSource="{Binding Documents}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="docTab" Classes.active="{Binding IsActive}" PointerPressed="Tab_PointerPressed" ToolTip.Tip="{Binding TooltipPath}" Margin="0,0,1,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,5,0">
+                        <Border Width="20" Height="20" CornerRadius="5" Background="{Binding LanguageSoftBrush}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Badge}" Foreground="{Binding LanguageBrush}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Classes="tabTitle" Text="{Binding Title}" Margin="8,0,8,0" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+                          <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" IsVisible="{Binding IsDirty}" VerticalAlignment="Center" />
+                          <Button Classes="icon small" Click="TabClose_Click" ToolTip.Tip="Chiudi scheda (Ctrl+W)">
+                            <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" Foreground="{DynamicResource TextMuted}" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Border Grid.Column="1" Width="1" Background="{DynamicResource Border}" IsVisible="False" />
+          </Grid>
+        </Border>
+
+        <!-- Editor + empty state -->
+        <Grid Grid.Row="1" Background="{DynamicResource Bg1}" ClipToBounds="True">
+          <edit:TextEditor x:Name="Editor"
+                           IsVisible="False"
+                           Background="#0C121A"
+                           Foreground="#DCE6F2"
+                           ShowLineNumbers="True"
+                           FontFamily="{DynamicResource MonoFont}"
+                           FontSize="14"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch" />
+
+          <!-- Empty state -->
+          <Grid x:Name="EmptyState" Background="{DynamicResource Bg1}">
+            <Canvas IsHitTestVisible="False" ClipToBounds="True">
+              <Ellipse Width="760" Height="520" Canvas.Left="-210" Canvas.Top="-250">
+                <Ellipse.Fill>
+                  <RadialGradientBrush>
+                    <GradientStop Color="#245EEAD4" Offset="0" />
+                    <GradientStop Color="#005EEAD4" Offset="1" />
+                  </RadialGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+              <Ellipse Width="620" Height="460" Canvas.Left="620" Canvas.Top="310">
+                <Ellipse.Fill>
+                  <RadialGradientBrush>
+                    <GradientStop Color="#26818CF8" Offset="0" />
+                    <GradientStop Color="#00818CF8" Offset="1" />
+                  </RadialGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+            </Canvas>
+
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="600" Margin="32,0,32,12">
+              <controls:LogoMark Width="78" Height="78" HorizontalAlignment="Center" />
+              <TextBlock Text="Benvenuto in vDev" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" Margin="0,18,0,0" LetterSpacing="0.2" />
+              <TextBlock Text="Meno rumore. Più codice. Scegli una cartella o apri un file per iniziare."
+                         FontSize="14" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" MaxWidth="480" />
+
+              <StackPanel Orientation="Horizontal" Spacing="9" HorizontalAlignment="Center" Margin="0,24,0,0">
+                <Button Classes="accent" Click="EmptyOpenFolderButton_Click" Height="36" Padding="15,0">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Data="{StaticResource IconFolderOpen}" Width="15" Height="15" VerticalAlignment="Center" />
+                    <TextBlock Text="Apri cartella" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="pill" Click="EmptyOpenFileButton_Click" Height="36" Padding="14,0">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Data="{StaticResource IconFile}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                    <TextBlock Text="Apri file" FontSize="12.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="pill" Click="EmptyNewFileButton_Click" Height="36" Padding="14,0">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                    <TextBlock Text="Nuovo file" FontSize="12.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource Border}" Margin="0,30,0,20" />
+
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                <Border Classes="chip">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="Ctrl+P" /></Border>
+                    <TextBlock Text="File rapidi" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="chip">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="Ctrl+Shift+P" /></Border>
+                    <TextBlock Text="Comandi" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="chip">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="F4" /></Border>
+                    <TextBlock Text="OpenCode" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="chip">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="kbd"><TextBlock Text="F5" /></Border>
+                    <TextBlock Text="Esegui" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18" Margin="0,20,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="7" Height="7" CornerRadius="4" Background="#A5B4FC" VerticalAlignment="Center" />
+                  <TextBlock Text="C" FontSize="11.5" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="7" Height="7" CornerRadius="4" Background="#C084FC" VerticalAlignment="Center" />
+                  <TextBlock Text="C#" FontSize="11.5" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="7" Height="7" CornerRadius="4" Background="#FACC15" VerticalAlignment="Center" />
+                  <TextBlock Text="JavaScript" FontSize="11.5" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="7" Height="7" CornerRadius="4" Background="#38BDF8" VerticalAlignment="Center" />
+                  <TextBlock Text="Python" FontSize="11.5" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Grid>
+
+      <GridSplitter x:Name="PanelSplitter" Grid.Column="4" Width="5" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- Pannello OpenCode / Shell / Output -->
+      <Border x:Name="RightPanel" Grid.Column="5" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="40,*">
+          <Border Grid.Row="0" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Margin="4,0,5,0">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch">
+                <Button x:Name="OpenCodeTabButton" Classes="panelTab active" Click="OpenCodeTabButton_Click" ToolTip.Tip="OpenCode (agente AI integrato)">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconSparkles}" Width="13" Height="13" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+                    <TextBlock Text="OpenCode" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                    <Ellipse x:Name="OpenCodeStatusDot" Width="6" Height="6" Fill="{DynamicResource Warning}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="ShellTabButton" Classes="panelTab" Click="ShellTabButton_Click" ToolTip.Tip="Terminale di sistema">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconTerminal}" Width="13" Height="13" VerticalAlignment="Center" />
+                    <TextBlock Text="Shell" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="OutputTabButton" Classes="panelTab" Click="OutputTabButton_Click" ToolTip.Tip="Output dell'esecuzione (F5)">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconOutput}" Width="13" Height="13" VerticalAlignment="Center" />
+                    <TextBlock Text="Output" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                    <Border x:Name="OutputRunningDot" Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Success}" IsVisible="False" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                <Button x:Name="RestartPanelButton" Classes="icon small" Click="RestartPanelButton_Click" ToolTip.Tip="Riavvia sessione">
+                  <PathIcon Data="{StaticResource IconRefresh}" Width="13" Height="13" Foreground="{DynamicResource TextSecondary}" />
+                </Button>
+                <Button x:Name="ClearPanelButton" Classes="icon small" Click="ClearPanelButton_Click" ToolTip.Tip="Pulisci">
+                  <PathIcon Data="{StaticResource IconTrash}" Width="12" Height="12" Foreground="{DynamicResource TextSecondary}" />
+                </Button>
+                <Button x:Name="ClosePanelButton" Classes="icon small" Click="ClosePanelButton_Click" ToolTip.Tip="Chiudi pannello (F4)">
+                  <PathIcon Data="{StaticResource IconClose}" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" RowDefinitions="Auto,*" Background="#0B1119" ClipToBounds="True">
+            <!-- Avviso non bloccante (OpenCode non trovato / sessione terminata): spinge in basso il terminale -->
+            <Border x:Name="OpenCodeNotice"
+                    Grid.Row="0"
+                    IsVisible="False"
+                    Background="#F2B4530A"
+                    BorderBrush="#66FBBF24"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,8">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14" Foreground="#FBBF24" VerticalAlignment="Top" Margin="0,1,0,0" />
+                <TextBlock x:Name="OpenCodeNoticeText"
+                           Grid.Column="1"
+                           FontSize="11.5"
+                           Foreground="#FDE68A"
+                           TextWrapping="Wrap"
+                           LineHeight="17"
+                           Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+              <term:TerminalControl x:Name="OpenCodeTerminal"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    ShowScrollbar="True"
+                                    DetectUrls="True"
+                                    DetectFilePaths="True" />
+              <term:TerminalControl x:Name="ShellTerminal"
+                                    IsVisible="False"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    ShowScrollbar="True"
+                                    DetectUrls="True"
+                                    DetectFilePaths="True" />
+              <ScrollViewer x:Name="OutputScroll" IsVisible="False" Background="#0B1119" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Border Padding="14,12,14,24">
+                  <SelectableTextBlock x:Name="OutputText"
+                                       FontFamily="{DynamicResource MonoFont}"
+                                       FontSize="12.5"
+                                       Foreground="#D7E2EF"
+                                       TextWrapping="Wrap"
+                                       LineHeight="20" />
+                </Border>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================== STATUS BAR ============================== -->
+    <Border x:Name="StatusBar" Grid.Row="2" Background="{DynamicResource Bg1}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,12,0">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconGitBranch}" Width="12" Height="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+          <TextBlock x:Name="GitBranchText" Text="—" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+          <Border Width="3" Height="3" CornerRadius="2" Background="{DynamicResource TextFaint}" VerticalAlignment="Center" Margin="4,0" />
+          <TextBlock x:Name="StatusLeftText" Text="Pronto" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <TextBlock x:Name="CaretText" Text="Ln 1, Col 1" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+          <Border Width="1" Height="11" Background="{DynamicResource Border}" VerticalAlignment="Center" />
+          <TextBlock x:Name="LanguageStatusText" Text="—" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+          <Border Width="1" Height="11" Background="{DynamicResource Border}" VerticalAlignment="Center" />
+          <TextBlock x:Name="SpacesStatusText" Text="Spazi: 4" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+          <Border Width="1" Height="11" Background="{DynamicResource Border}" VerticalAlignment="Center" />
+          <TextBlock Text="UTF-8" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+          <Border Width="1" Height="11" Background="{DynamicResource Border}" VerticalAlignment="Center" />
+          <TextBlock Text="LF" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================== TOAST ============================== -->
+    <Border x:Name="ToastBorder"
+            Grid.RowSpan="3"
+            ZIndex="50"
+            IsVisible="False"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,24,40"
+            Background="{DynamicResource Bg3}"
+            BorderBrush="{DynamicResource BorderStrong}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,9"
+            BoxShadow="0 10 30 0 #70000000">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon x:Name="ToastIcon" Data="{StaticResource IconCheck}" Width="14" Height="14" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+        <TextBlock x:Name="ToastText" Text="" FontSize="12" Foreground="{DynamicResource TextPrimary}" MaxWidth="460" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- ============================== COMMAND PALETTE ============================== -->
+    <Grid x:Name="PaletteOverlay" Grid.RowSpan="3" ZIndex="100" IsVisible="False" Background="{DynamicResource Scrim}" PointerPressed="PaletteOverlay_PointerPressed">
+      <Border x:Name="PaletteCard"
+              Width="650"
+              MaxHeight="480"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              Margin="0,78,0,0"
+              Background="{DynamicResource Bg1}"
+              BorderBrush="{DynamicResource BorderStrong}"
+              BorderThickness="1"
+              CornerRadius="16"
+              ClipToBounds="True"
+              BoxShadow="0 28 70 0 #99000000">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,12,0">
+            <PathIcon Data="{StaticResource IconSearch}" Width="17" Height="17" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+            <TextBox x:Name="PaletteInput"
+                     Grid.Column="1"
+                     Classes="paletteInput"
+                     PlaceholderText="Cerca file…"
+                     TextChanged="PaletteInput_TextChanged" />
+            <Border Grid.Column="2" Background="{DynamicResource Bg2}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+              <TextBlock x:Name="PaletteModeBadge" Text="FILE" FontSize="9.5" FontWeight="SemiBold" FontFamily="{DynamicResource MonoFont}" Foreground="{DynamicResource TextMuted}" />
+            </Border>
+          </Grid>
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource Border}" />
+          <ListBox x:Name="PaletteList"
+                   Grid.Row="2"
+                   Padding="6,6,6,6"
+                   MaxHeight="366"
+                   Background="Transparent"
+                   DoubleTapped="PaletteList_DoubleTapped"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,7,10,7">
+                  <Border Width="38" Height="26" CornerRadius="6" Background="{Binding BadgeBackground}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Badge}" FontSize="9" FontWeight="Bold" FontFamily="{DynamicResource MonoFont}" Foreground="{Binding BadgeForeground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Classes="kbd" IsVisible="{Binding HasShortcut}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Shortcut}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Border Grid.Row="3" Background="{DynamicResource Bg0}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="12,7">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="PaletteFooterText" Text="Suggerimento: digita &gt; per i comandi" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Classes="kbd" Padding="5,2"><TextBlock Text="↑↓" FontSize="9.5" /></Border>
+                <Border Classes="kbd" Padding="5,2"><TextBlock Text="↵" FontSize="9.5" /></Border>
+                <Border Classes="kbd" Padding="5,2"><TextBlock Text="Esc" FontSize="9.5" /></Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================== PROMPT ============================== -->
+    <Grid x:Name="PromptOverlay" Grid.RowSpan="3" ZIndex="110" IsVisible="False" Background="{DynamicResource Scrim}" PointerPressed="PromptOverlay_PointerPressed">
+      <Border Width="470"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{DynamicResource Bg1}"
+              BorderBrush="{DynamicResource BorderStrong}"
+              BorderThickness="1"
+              CornerRadius="16"
+              Padding="22"
+              BoxShadow="0 24 60 0 #99000000">
+        <StackPanel Spacing="12">
+          <TextBlock x:Name="PromptTitleText" Text="Nuovo file" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+          <TextBlock x:Name="PromptDescriptionText" Text="" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="18" />
+          <TextBox x:Name="PromptInput" TextChanged="PromptInput_TextChanged" KeyDown="PromptInput_KeyDown" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+            <Button x:Name="PromptCancelButton" Classes="pill" Click="PromptCancelButton_Click" Content="Annulla" />
+            <Button x:Name="PromptOkButton" Classes="accent" Click="PromptOkButton_Click" Content="Conferma" IsDefault="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================== CONFERMA CHIUSURA ============================== -->
+    <Grid x:Name="CloseConfirmOverlay" Grid.RowSpan="3" ZIndex="120" IsVisible="False" Background="{DynamicResource Scrim}">
+      <Border Width="460"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{DynamicResource Bg1}"
+              BorderBrush="{DynamicResource BorderStrong}"
+              BorderThickness="1"
+              CornerRadius="16"
+              Padding="24"
+              BoxShadow="0 24 60 0 #99000000">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoft}">
+              <PathIcon Data="{StaticResource IconFile}" Width="16" Height="16" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="Modifiche non salvate" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock x:Name="CloseConfirmText" Text="" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button x:Name="CloseCancelButton" Classes="pill" Click="CloseCancelButton_Click" Content="Annulla" />
+            <Button x:Name="CloseDiscardButton" Classes="pill" Click="CloseDiscardButton_Click" Content="Non salvare" Foreground="{DynamicResource Danger}" BorderBrush="{DynamicResource DangerSoft}" />
+            <Button x:Name="CloseSaveButton" Classes="accent" Click="CloseSaveButton_Click" Content="Salva" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

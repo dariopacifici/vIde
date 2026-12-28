@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>dpDev (Dario Pacifici)</Authors>
+    <Company>dpDev</Company>
+    <Product>vDev</Product>
+    <Copyright>Copyright © 2026 dpDev</Copyright>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

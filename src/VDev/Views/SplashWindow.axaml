@@ -1,0 +1,158 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:VDev.Controls"
+        x:Class="VDev.Views.SplashWindow"
+        Width="760" Height="450"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterScreen"
+        Background="#090D13"
+        Icon="/Assets/icon.png"
+        Title="vDev">
+  <Border x:Name="RootCard"
+          Background="{DynamicResource SplashBaseGradient}"
+          BorderBrush="#1C2838"
+          BorderThickness="1"
+          ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+      <!-- Glow di sfondo -->
+      <Canvas Grid.RowSpan="3" IsHitTestVisible="False" ClipToBounds="True">
+        <Ellipse Width="640" Height="640" Canvas.Left="-230" Canvas.Top="-360">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Color="#525EEAD4" Offset="0" />
+              <GradientStop Color="#1F38BDF8" Offset="0.5" />
+              <GradientStop Color="#0038BDF8" Offset="1" />
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Width="620" Height="620" Canvas.Left="430" Canvas.Top="110">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Color="#4A818CF8" Offset="0" />
+              <GradientStop Color="#1F6366F1" Offset="0.5" />
+              <GradientStop Color="#006366F1" Offset="1" />
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Width="520" Height="520" Canvas.Left="120" Canvas.Top="-120">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Color="#1A5EEAD4" Offset="0" />
+              <GradientStop Color="#005EEAD4" Offset="1" />
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+      </Canvas>
+
+      <!-- Barra superiore -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="30,24,30,0">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Accent}" VerticalAlignment="Center" />
+          <TextBlock Text="WORKSPACE LEGGERO  ·  FOCUS FIRST" Classes="sectionLabel" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="chip" Padding="10,3">
+          <TextBlock Text="v1.0.0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+        </Border>
+      </Grid>
+
+      <!-- Contenuto centrale -->
+      <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-6,0,0">
+        <Grid x:Name="Hero" Opacity="0" HorizontalAlignment="Center">
+          <Grid.RenderTransform>
+            <TranslateTransform Y="16" />
+          </Grid.RenderTransform>
+          <Ellipse Width="190" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#4D5EEAD4" Offset="0" />
+                <GradientStop Color="#1F5EEAD4" Offset="0.55" />
+                <GradientStop Color="#005EEAD4" Offset="1" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <controls:LogoMark Width="98" Height="98" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Grid>
+
+        <TextBlock Text="vDev"
+                   FontSize="58"
+                   FontWeight="Bold"
+                   LetterSpacing="0.5"
+                   Foreground="{DynamicResource HeroTextGradient}"
+                   HorizontalAlignment="Center"
+                   Margin="0,10,0,0" />
+        <TextBlock Text="Meno rumore. Più codice."
+                   FontSize="15.5"
+                   FontWeight="Medium"
+                   Foreground="{DynamicResource TextSecondary}"
+                   HorizontalAlignment="Center"
+                   LetterSpacing="0.4"
+                   Margin="0,2,0,0" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,19,0,0">
+          <Border Classes="chip" Padding="10,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="6" Height="6" CornerRadius="3" Background="#A5B4FC" VerticalAlignment="Center" />
+              <TextBlock Text="C" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Padding="10,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="6" Height="6" CornerRadius="3" Background="#C084FC" VerticalAlignment="Center" />
+              <TextBlock Text="C#" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Padding="10,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="6" Height="6" CornerRadius="3" Background="#FACC15" VerticalAlignment="Center" />
+              <TextBlock Text="JavaScript" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Padding="10,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="6" Height="6" CornerRadius="3" Background="#38BDF8" VerticalAlignment="Center" />
+              <TextBlock Text="Python" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+          </Border>
+          <Border Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource AccentBorder}" BorderThickness="1" CornerRadius="20" Padding="11,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSparkles}" Width="12" Height="12" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+              <TextBlock Text="OpenCode" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Progresso e footer -->
+      <Grid Grid.Row="2" RowDefinitions="Auto,Auto" Margin="30,0,30,20">
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="9" Margin="0,0,0,20">
+          <Border Width="320" Height="3" CornerRadius="2" Background="{DynamicResource Bg3}" ClipToBounds="True" HorizontalAlignment="Center">
+            <Border x:Name="ProgressFill"
+                    Width="0"
+                    HorizontalAlignment="Left"
+                    CornerRadius="2"
+                    Background="{DynamicResource AccentGradientHorizontal}" />
+          </Border>
+          <TextBlock x:Name="StageText"
+                     Text="Avvio di vDev…"
+                     FontSize="11.5"
+                     Foreground="{DynamicResource TextMuted}"
+                     HorizontalAlignment="Center"
+                     LetterSpacing="0.2" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+          <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center">
+            <Run Text="vDev made By " /><Run Text="dpDev" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+          </TextBlock>
+          <TextBlock Grid.Column="1"
+                     Text="C  ·  C#  ·  JavaScript  ·  Python  ·  OpenCode"
+                     FontSize="11"
+                     Foreground="{DynamicResource TextMuted}"
+                     VerticalAlignment="Center" />
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
