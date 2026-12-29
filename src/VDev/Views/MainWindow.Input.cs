@@ -329,6 +329,10 @@ public partial class MainWindow
                     }
 
                     return;
+                case Key.R when shift:
+                    e.Handled = true;
+                    _ = ReloadActiveDocumentFromDiskAsync();
+                    return;
                 case Key.P:
                     e.Handled = true;
                     OpenPalette(shift ? PaletteMode.Commands : PaletteMode.Files);
@@ -527,6 +531,9 @@ public partial class MainWindow
                 break;
             case "cmd.saveAs":
                 await SaveActiveAsAsync();
+                break;
+            case "cmd.reloadFile":
+                await ReloadActiveDocumentFromDiskAsync();
                 break;
             case "cmd.closeTab":
                 if (_activeDocument is not null)

@@ -16,6 +16,7 @@ public partial class SplashWindow : Window
     public SplashWindow()
     {
         InitializeComponent();
+        VersionText.Text = $"v{AppInfo.Version}";
         Opened += (_, _) => _ = PlayEntranceAsync();
     }
 

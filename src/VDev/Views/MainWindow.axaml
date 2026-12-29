@@ -566,7 +566,7 @@
             <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoft}">
               <PathIcon Data="{StaticResource IconFile}" Width="16" Height="16" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Text="Modifiche non salvate" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+            <TextBlock x:Name="CloseConfirmTitleText" Text="Modifiche non salvate" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock x:Name="CloseConfirmText" Text="" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">

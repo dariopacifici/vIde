@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RID="${VDEV_RID:-linux-x64}"
 VERSION="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' "$ROOT/Directory.Build.props" | head -1)"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 ARTIFACTS="$ROOT/artifacts"
 BUNDLE="$ARTIFACTS/vdev"
 ARCHIVE="$ARTIFACTS/vdev-$VERSION-$RID.tar.gz"

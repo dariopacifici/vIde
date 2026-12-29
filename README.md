@@ -18,6 +18,10 @@ font Inter e JetBrains Mono inclusi.
   Python, JSON, Markdown, HTML, CSS, SCSS, XML, YAML, SQL, Shell, Dockerfile, Makefile, CMake;
   numeri di riga, riga corrente evidenziata, breadcrumb, schede con stato *modificato*, ricerca e
   sostituzione (Ctrl+F / Ctrl+H).
+- **Modifiche in tempo reale** — le schede aperte si aggiornano da sole quando i file cambiano su
+  disco (per esempio mentre lavora l'agente OpenCode), mantenendo cursore e scorrimento. Se hai
+  modifiche locali non salvate vDev non le sovrascrive: avvisa e puoi ricaricare da disco con
+  `Ctrl+Shift+R`. Anche file eliminati o ricreati vengono segnalati.
 - **Esegui subito** — `F5` salva ed esegue il file attivo (C con `gcc`, C# con `dotnet run --file`
   oppure il `.csproj` più vicino, JavaScript con `node`, Python con `python3` o il virtualenv del
   progetto). Output in streaming nel pannello **Output**, stop con `Shift+F5`.
@@ -32,8 +36,9 @@ font Inter e JetBrains Mono inclusi.
   (fuzzy matching con file recenti in cima); `Ctrl+Shift+P` per la command palette.
 - **Modalità Zen** — `F10` (o `Esc` per uscire): solo l'editor, zero pannelli, zero distrazioni.
 - **Tema e configurazione** — `~/.config/vdev/config.json` per le impostazioni personali,
-  `.vdev.json` nella radice del progetto per sovrascriverle; il salvataggio di uno di questi file
-  ricarica subito la configurazione. Colore accento personalizzabile.
+  `.vdev.json` nella radice del progetto per sovrascriverle; il salvataggio (o la modifica
+  esterna, se il file è aperto) di uno di questi file ricarica subito la configurazione. Colore
+  accento personalizzabile.
 - **Splash screen** curata, stato della sessione ripristinato al riavvio, installazione
   nell'home dell'utente senza `sudo`.
 
@@ -70,6 +75,7 @@ YAML, SQL, Shell, Dockerfile, Makefile e CMake.
 | `Ctrl+P` | Quick Open: cerca un file nel workspace |
 | `Ctrl+Shift+P` / `F1` | Command Palette: esegue un comando |
 | `Ctrl+S` / `Ctrl+Shift+S` | Salva / Salva con nome |
+| `Ctrl+Shift+R` | Ricarica il file attivo da disco |
 | `Ctrl+W` | Chiude la scheda attiva |
 | `Ctrl+N` | Nuovo file non salvato |
 | `Ctrl+O` / `Ctrl+Shift+O` | Apri file / Apri cartella di lavoro |
@@ -130,9 +136,21 @@ vdev --help                  # aiuto
 
 ## OpenCode integrato
 
-- All'avvio, se il pannello OpenCode è visibile, vDev cerca l'eseguibile configurato
+- All'avvio, se il pannello OpenCode è visibile, vDev cerca la **CLI** di OpenCode
   (`opencode` per impostazione predefinita) in `PATH`, in `~/.opencode/bin`, `~/.local/bin`,
-  `/usr/local/bin` e `/usr/bin`, e lo avvia nel workspace corrente.
+  `/usr/local/bin` e `/usr/bin` (e, in ultima istanza, la CLI inclusa in
+  `~/.local/share/rune-opencode*/cli/*/opencode-cli`).
+- I binari del **client desktop** (come `/usr/bin/opencode` di OpenCode Desktop / Rune, che
+  aprirebbe una finestra esterna) vengono riconosciuti e ignorati: la sessione viene sempre
+  eseguita nel terminale integrato nel pannello a destra dell'app, dentro il workspace corrente,
+  senza aprire istanze esterne.
+- La CLI viene avviata con `--standalone` (server privato nella sessione embedded), così la
+  sessione non dipende dal servizio in background dell'app desktop. Se in `openCode.args` sono
+  già presenti `--standalone`, `--server` o un sottocomando (es. `run`), vDev non aggiunge nulla.
+- Le modifiche che l'agente fa ai file aperti compaiono in tempo reale nell'editor: la scheda
+  viene ricaricata da disco automaticamente. Se il file ha anche modifiche locali non salvate,
+  vDev avvisa senza sovrascriverle e puoi scegliere con `Ctrl+Shift+R` se ricaricare da disco o
+  salvare la versione locale.
 - Il pannello mostra lo stato con un pallino: verde = attivo, ambra = problema, grigio = inattivo.
 - **Riavvia** (icona circolare o command palette `Riavvia OpenCode`) riavvia la sessione.
 - Se OpenCode non è disponibile, il pannello mostra un avviso e apre una shell di fallback nel
@@ -140,8 +158,6 @@ vdev --help                  # aiuto
   `openCode.command`) premi **Riavvia**.
 - Gli URL e i percorsi file rilevati nel terminale sono cliccabili: i file si aprono nell'editor
   (con riga/colonna quando presenti), le cartelle diventano il workspace.
-- Per usare un'istanza privata del server di OpenCode, aggiungi `"--standalone"` a
-  `openCode.args` nella configurazione.
 
 ## Configurazione
 

@@ -284,6 +284,7 @@ public partial class MainWindow
         CommandItem("Nuova cartella", "Crea una cartella nel workspace", "DIR", "cmd.newFolder", "nuova cartella folder directory"),
         CommandItem("Salva", "Salva la scheda attiva", "SAVE", "cmd.save", "salva save"),
         CommandItem("Salva con nome…", "Salva la scheda attiva con un altro nome", "SAVE", "cmd.saveAs", "salva con nome save as"),
+        CommandItem("Ricarica da disco", "Rilegge il file attivo dal disco (modifiche dell'agente o di altri programmi)", "SYNC", "cmd.reloadFile", "ricarica reload disco file agente esterno", "Ctrl+Shift+R"),
         CommandItem("Chiudi scheda", "Chiude la scheda attiva", "TAB", "cmd.closeTab", "chiudi scheda close tab"),
         CommandItem("Esegui file attivo", "C, C#, JavaScript o Python · risultato nel pannello Output", "RUN", "cmd.run", "esegui run avvia compila", "F5"),
         CommandItem("Ferma esecuzione", "Interrompe il processo in esecuzione", "STOP", "cmd.stop", "ferma stop interrompi", "Shift+F5"),
@@ -479,14 +480,31 @@ public partial class MainWindow
 
     private Task<CloseDecision> ConfirmCloseAsync(DocumentTab document)
     {
-        CloseConfirmText.Text =
-            $"\"{document.Title}\" contiene modifiche non salvate. Vuoi salvarle prima di chiudere?";
+        return ShowCloseConfirmAsync(
+            "Modifiche non salvate",
+            $"\"{document.Title}\" contiene modifiche non salvate. Vuoi salvarle prima di chiudere?",
+            "Non salvare",
+            "Salva",
+            CloseSaveButton);
+    }
+
+    private Task<CloseDecision> ShowCloseConfirmAsync(
+        string title,
+        string message,
+        string discardLabel,
+        string saveLabel,
+        Control focusTarget)
+    {
+        CloseConfirmTitleText.Text = title;
+        CloseConfirmText.Text = message;
+        CloseDiscardButton.Content = discardLabel;
+        CloseSaveButton.Content = saveLabel;
         CloseConfirmOverlay.IsVisible = true;
 
         var tcs = new TaskCompletionSource<CloseDecision>(TaskCreationOptions.RunContinuationsAsynchronously);
         _closeTcs = tcs;
 
-        Dispatcher.UIThread.Post(() => CloseSaveButton.Focus(), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => focusTarget.Focus(), DispatcherPriority.Background);
         return tcs.Task;
     }
 

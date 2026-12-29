@@ -66,6 +66,7 @@ public sealed record AppArgs(string? Path, bool NoOpenCode, bool Zen)
           Ctrl+P            Quick open dei file
           Ctrl+Shift+P      Command palette
           Ctrl+S            Salva
+          Ctrl+Shift+R      Ricarica il file attivo da disco
           Ctrl+W            Chiudi scheda
           Ctrl+B            Mostra/nascondi Explorer
           Ctrl+OemTilde     Mostra/nascondi pannello OpenCode (alternativa: F4)

@@ -107,13 +107,80 @@ public partial class MainWindow
     private PtyOptions BuildOpenCodeOptions(string executable)
     {
         var workingDirectory = ResolveWorkingDirectory();
+        var environment = BuildEnvironment(workingDirectory);
+
+        // La sessione deve restare dentro il terminale integrato: rimuove eventuali variabili
+        // ereditate da un'istanza OpenCode del desktop che potrebbero dirottarla altrove.
+        environment["OPENCODE_CLIENT"] = null;
+        environment["OPENCODE_SESSION_ID"] = null;
+        environment["OPENCODE"] = null;
+
         return new PtyOptions
         {
             Command = executable,
-            Arguments = _config.OpenCode.Args ?? [],
+            Arguments = BuildOpenCodeArguments(executable, _config.OpenCode.Args),
             WorkingDirectory = workingDirectory,
-            Environment = BuildEnvironment(workingDirectory),
+            Environment = environment,
         };
+    }
+
+    /// <summary>
+    /// Argomenti con cui lanciare la CLI di OpenCode. Per la TUI aggiunge <c>--standalone</c>
+    /// (server privato nella sessione embedded) se la CLI lo supporta e l'utente non ha già
+    /// scelto un server, un sottocomando o un altro flag.
+    /// </summary>
+    private static string[] BuildOpenCodeArguments(string executable, string[]? configured)
+    {
+        var args = configured?.Where(a => a is not null).ToList() ?? [];
+        if (!OpenCodeLocator.SupportsStandalone(executable))
+        {
+            return args.ToArray();
+        }
+
+        if (args.Any(a => a is "--standalone" or "-h" or "--help" or "-v" or "--version" or "--server" || a.StartsWith("--server=", StringComparison.Ordinal)))
+        {
+            return args.ToArray();
+        }
+
+        if (HasOpenCodeSubcommand(args))
+        {
+            return args.ToArray();
+        }
+
+        return ["--standalone", .. args];
+    }
+
+    private static readonly HashSet<string> OpenCodeSubcommands = new(StringComparer.Ordinal)
+    {
+        "upgrade", "update", "uninstall", "acp", "api", "auth", "debug", "mcp", "plugin", "models",
+        "stats", "mini", "run", "session", "service", "reload", "machine", "pair", "serve",
+    };
+
+    private static readonly HashSet<string> OpenCodeOptionsWithValue = new(StringComparer.Ordinal)
+    {
+        "--server", "-s", "--session", "-p", "--prompt", "--log-level", "--completions",
+    };
+
+    private static bool HasOpenCodeSubcommand(List<string> args)
+    {
+        for (var i = 0; i < args.Count; i++)
+        {
+            var arg = args[i];
+            if (OpenCodeOptionsWithValue.Contains(arg))
+            {
+                i++;
+                continue;
+            }
+
+            if (arg.StartsWith('-'))
+            {
+                continue;
+            }
+
+            return OpenCodeSubcommands.Contains(arg);
+        }
+
+        return false;
     }
 
     private PtyOptions BuildShellOptions()
@@ -125,7 +192,7 @@ public partial class MainWindow
         string? shell = null;
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            shell = OpenCodeLocator.Resolve(configured);
+            shell = OpenCodeLocator.ResolveCommand(configured);
             if (shell is null && File.Exists(configured))
             {
                 shell = configured;
@@ -194,7 +261,12 @@ public partial class MainWindow
         var executable = OpenCodeLocator.Resolve(_config.OpenCode.Command);
         if (executable is null)
         {
-            StartOpenCodeFallback(manual);
+            var desktopClient = OpenCodeLocator.FindDesktopClient(_config.OpenCode.Command);
+            StartOpenCodeFallback(
+                manual,
+                desktopClient is null
+                    ? null
+                    : $"\"{desktopClient}\" è il client desktop di OpenCode e aprirebbe una finestra esterna. vDev usa la CLI di OpenCode: installala (es. in ~/.opencode/bin) oppure imposta openCode.command, poi premi Riavvia. Nel frattempo è attiva una shell di fallback.");
             return;
         }
 
@@ -205,8 +277,10 @@ public partial class MainWindow
             _openCodeExitError = false;
             _openCodeNoticeWanted = false;
             OpenCodeNotice.IsVisible = false;
-            OpenCodeTerminal.Start(BuildOpenCodeOptions(executable));
-            AppLog.Write($"OpenCode avviato: {executable} (workspace: {ResolveWorkingDirectory()})");
+            var options = BuildOpenCodeOptions(executable);
+            OpenCodeTerminal.Start(options);
+            var argsText = options.Arguments is { Count: > 0 } ? " " + string.Join(' ', options.Arguments) : string.Empty;
+            AppLog.Write($"OpenCode avviato: {executable}{argsText} (workspace: {ResolveWorkingDirectory()})");
         }
         catch (Exception ex)
         {
@@ -220,7 +294,7 @@ public partial class MainWindow
         UpdateRailState();
     }
 
-    private void StartOpenCodeFallback(bool manual)
+    private void StartOpenCodeFallback(bool manual, string? customNotice = null)
     {
         try
         {
@@ -230,7 +304,7 @@ public partial class MainWindow
             _openCodePendingStart = false;
             OpenCodeTerminal.Start(BuildShellOptions());
             ShowOpenCodeNotice(
-                $"OpenCode non trovato (comando: \"{_config.OpenCode.Command}\"). È attiva una shell di fallback: installa OpenCode oppure imposta opencode.command in config.json, poi premi Riavvia.",
+                customNotice ?? $"OpenCode non trovato (comando: \"{_config.OpenCode.Command}\"). È attiva una shell di fallback: installa OpenCode oppure imposta opencode.command in config.json, poi premi Riavvia.",
                 isError: false);
 
             if (manual)
@@ -879,6 +953,7 @@ public partial class MainWindow
             _outputTimer?.Stop();
             DisposeRunSession();
             DisposeWorkspaceWatcher();
+            DisposeAllDocumentWatchers();
             _indexCts?.Cancel();
             _indexCts?.Dispose();
             _indexCts = null;

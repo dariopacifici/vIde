@@ -207,10 +207,16 @@ public partial class MainWindow
     {
         tab.Document.TextChanged += (_, _) => OnDocumentTextChanged(tab);
         Documents.Add(tab);
+        TrackDocumentFile(tab);
     }
 
     private void OnDocumentTextChanged(DocumentTab tab)
     {
+        if (_externalReloadTabs.Contains(tab))
+        {
+            return;
+        }
+
         if (!tab.IsDirty)
         {
             tab.IsDirty = true;
@@ -432,12 +438,21 @@ public partial class MainWindow
             {
                 var fullPath = Path.GetFullPath(targetPath);
                 document.SetFile(fullPath, LanguageRegistry.GetByPath(fullPath));
+                TrackDocumentFile(document);
                 if (ReferenceEquals(document, _activeDocument))
                 {
                     ApplyGrammar(document);
                 }
 
                 targetPath = fullPath;
+            }
+            else if (_documentWatches.TryGetValue(document, out var documentWatch))
+            {
+                // Il salvataggio è nostro: azzera lo stato del watcher così la prossima
+                // modifica esterna viene sempre rilevata, anche se torna allo stesso testo.
+                documentWatch.LastDiskHash = null;
+                documentWatch.MissingNotified = false;
+                documentWatch.LastIssue = null;
             }
 
             document.IsDirty = false;
@@ -501,6 +516,7 @@ public partial class MainWindow
 
         var wasActive = ReferenceEquals(document, _activeDocument);
         Documents.Remove(document);
+        DisposeDocumentWatcher(document);
 
         if (wasActive)
         {
